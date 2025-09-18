@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>프로 픽셀 아티스트 - 활동지</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background-color: #e0e0e0;
+            margin: 0;
+            padding: 20px;
+            min-height: 100vh;
+            box-sizing: border-box;
+        }
+
+        h1 {
+            color: #2c3e50;
+            margin-bottom: 20px;
+        }
+
+        #canvas-container {
+            border: 2px solid #555;
+            background-color: #fff;
+            display: grid;
+            /* 픽셀 크기를 10px로 줄이고, 가로 세로 64x64로 변경 */
+            grid-template-columns: repeat(64, 10px);
+            grid-template-rows: repeat(64, 10px);
+            gap: 0; /* 픽셀 간격 제거 */
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            margin-bottom: 20px;
+        }
+
+        .pixel {
+            width: 10px;
+            height: 10px;
+            background-color: #f0f0f0;
+            border: 1px solid #ccc; /* 픽셀 간 구분을 위해 얇은 테두리 추가 */
+            box-sizing: border-box;
+        }
+
+        #color-palette {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 8px;
+            width: 90%;
+            max-width: 800px;
+            margin-bottom: 20px;
+            border-radius: 10px;
+            background-color: #f8f9fa;
+            padding: 10px;
+            box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .color-box {
+            width: 25px;
+            height: 25px;
+            border: 2px solid #ccc;
+            cursor: pointer;
+            border-radius: 50%;
+            transition: transform 0.2s ease, border-color 0.2s ease;
+        }
+
+        .color-box.selected {
+            border-color: #3498db;
+            transform: scale(1.2);
+            box-shadow: 0 0 8px rgba(52, 152, 219, 0.7);
+        }
+
+        #instructions {
+            width: 90%;
+            max-width: 800px;
+            background-color: #fff;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            line-height: 1.6;
+            text-align: center;
+        }
+
+        .note {
+            font-size: 0.9em;
+            color: #7f8c8d;
+            margin-top: 15px;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>픽셀 아트 전문가 모드</h1>
+
+    <div id="instructions">
+        <h2>활동 방법</h2>
+        <p>1. 아래 **색상 팔레트**에서 마음에 드는 색을 클릭해 선택하세요.</p>
+        <p>2. 화면을 가득 채운 격자판에 픽셀 하나하나를 클릭하며 작품을 만들어 보세요.</p>
+        <div class="note">
+            더욱 섬세한 표현을 위해 캔버스가 64x64 크기로 커졌습니다.
+        </div>
+    </div>
+
+    <div id="color-palette">
+        <div class="color-box" data-color="#000000" style="background-color: #000000;"></div>
+        <div class="color-box" data-color="#FFFFFF" style="background-color: #FFFFFF;"></div>
+        <div class="color-box" data-color="#FF0000" style="background-color: #FF0000;"></div>
+        <div class="color-box" data-color="#FF7F00" style="background-color: #FF7F00;"></div>
+        <div class="color-box" data-color="#FFFF00" style="background-color: #FFFF00;"></div>
+        <div class="color-box" data-color="#00FF00" style="background-color: #00FF00;"></div>
+        <div class="color-box" data-color="#0000FF" style="background-color: #0000FF;"></div>
+        <div class="color-box" data-color="#4B0082" style="background-color: #4B0082;"></div>
+        <div class="color-box" data-color="#9400D3" style="background-color: #9400D3;"></div>
+        <div class="color-box" data-color="#8B4513" style="background-color: #8B4513;"></div>
+        <div class="color-box" data-color="#A9A9A9" style="background-color: #A9A9A9;"></div>
+        <div class="color-box" data-color="#FFC0CB" style="background-color: #FFC0CB;"></div>
+        <div class="color-box" data-color="#808000" style="background-color: #808000;"></div>
+        <div class="color-box" data-color="#00FFFF" style="background-color: #00FFFF;"></div>
+        <div class="color-box" data-color="#2E8B57" style="background-color: #2E8B57;"></div>
+        <div class="color-box" data-color="#F4A460" style="background-color: #F4A460;"></div>
+        <div class="color-box" data-color="#D2B48C" style="background-color: #D2B48C;"></div>
+        <div class="color-box" data-color="#F5DEB3" style="background-color: #F5DEB3;"></div>
+    </div>
+
+    <div id="canvas-container">
+        </div>
+
+    <script>
+        const canvasContainer = document.getElementById('canvas-container');
+        const colorPalette = document.getElementById('color-palette');
+        const gridSize = 64; // 격자 크기를 64x64로 설정
+        let selectedColor = '#000000';
+
+        // 캔버스에 픽셀 생성하기
+        for (let i = 0; i < gridSize * gridSize; i++) {
+            const pixel = document.createElement('div');
+            pixel.classList.add('pixel');
+            canvasContainer.appendChild(pixel);
+        }
+
+        // 픽셀을 클릭하면 색상 칠하기
+        canvasContainer.addEventListener('click', (e) => {
+            if (e.target.classList.contains('pixel')) {
+                e.target.style.backgroundColor = selectedColor;
+            }
+        });
+
+        // 색상 팔레트에서 색상 선택하기
+        colorPalette.addEventListener('click', (e) => {
+            const currentSelected = document.querySelector('.color-box.selected');
+            if (currentSelected) {
+                currentSelected.classList.remove('selected');
+            }
+
+            const clickedColorBox = e.target.closest('.color-box');
+            if (clickedColorBox) {
+                selectedColor = clickedColorBox.dataset.color;
+                clickedColorBox.classList.add('selected');
+            }
+        });
+
+        // 페이지 로드 시 첫 번째 색상을 기본값으로 선택
+        document.querySelector('.color-box').classList.add('selected');
+    </script>
+
+</body>
+</html>
